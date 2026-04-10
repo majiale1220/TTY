@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>荒诞人格测试 | SBTI×MBTI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #eaeaea;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .question-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            line-height: 1.4;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .question-text {
+                font-size: 1.4rem;
+            }
+            .card {
+                padding: 24px;
+            }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            border-color: #4ecdc4;
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.4);
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Result Page Styles */
+        .result-container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite, rotate 3s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+            100% { transform: rotate(-5deg); }
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(45deg, #ff6b6b, #ffe66d, #4ecdc4, #667eea, #764ba2);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .result-type {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            animation: shake 0.5s infinite, rainbow 2s infinite;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.8);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25% { transform: translateX(-3px) rotate(-2deg); }
+            75% { transform: translateX(3px) rotate(2deg); }
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .result-description {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .emoji-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: float-up 4s linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffe66d;
+            border-radius: 50%;
+            animation: sparkle-burst 1.5s ease-out infinite;
+        }
+
+        @keyframes sparkle-burst {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .title-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title-header h1 {
+            font-size: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(45deg, #ff6b6b, #ffe66d, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-header p {
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .flash.active {
+            animation: flash-effect 0.3s ease-out;
+        }
+
+        @keyframes flash-effect {
+            0% { opacity: 0.8; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="flash" id="flash"></div>
+    <div class="emoji-rain" id="emojiRain"></div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="card">
+            <div class="title-header">
+                <h1>🌪️ 荒诞人格测试 🌪️</h1>
+                <p>SBTI × MBTI 混合终极版</p>
+            </div>
+            <div style="text-align: center; padding: 40px 0;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">🤪</div>
+                <p style="font-size: 1.1rem; color: #aaa; line-height: 1.8;">
+                    准备好探索你内心深处的<br>
+                    <span style="color: #4ecdc4;">荒（水）诞（机）</span>本质了吗？<br>
+                    10道题，1个花哨结果
+                </p>
+            </div>
+            <button class="restart-btn" onclick="startQuiz()" style="width: 100%;">
+                开始探索 🔮
+            </button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="questionScreen" class="card hidden">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>问题 <span id="currentNum">1</span>/10</span>
+                    <span id="progressPercent">10%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <div class="question-badge" id="questionBadge">第 1 题</div>
+
+            <div class="question-text" id="questionText"></div>
+
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="card hidden result-container">
+            <div class="sparkles" id="sparkles"></div>
+            <div class="result-emoji" id="resultEmoji">💧</div>
+            <div class="result-title">你的检测结果出来了！</div>
+            <div class="result-type" id="resultType">超级摸鱼水机</div>
+            <div class="result-description" id="resultDescription"></div>
+            <button class="restart-btn" onclick="restartQuiz()">
+                再测一次 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "如果你的影子突然开口说话，它最可能说什么？",
+                options: [
+                    "你今天走路姿势太丑了",
+                    "能不能别踩我",
+                    "我其实比你瘦",
+                    "跟着你真累"
+                ]
+            },
+            {
+                question: "你在刷牙时突然穿越到古代，你会？",
+                options: [
+                    "用牙刷给皇帝表演",
+                    "试图用牙膏贿赂大臣",
+                    "问古人用不用牙线",
+                    "赶紧刷完跑回来"
+                ]
+            },
+            {
+                question: "你的手机突然有了人格，它会嫌弃你什么？",
+                options: [
+                    "你照片太多我内存不够",
+                    "你打字太慢还总打错",
+                    "你晚上不让我睡觉",
+                    "你居然还用我自拍"
+                ]
+            },
+            {
+                question: "如果你变成一种蔬菜，你希望是？",
+                options: [
+                    "一根会飞的胡萝卜",
+                    "一个忧郁的紫甘蓝",
+                    "一颗社恐的西兰花",
+                    "一块不想被吃的红薯"
+                ]
+            },
+            {
+                question: "早上醒来发现自己是透明的，你第一反应是？",
+                options: [
+                    "太好了不用穿衣服了",
+                    "赶紧看看银行卡还在不在",
+                    "这个月全勤没了",
+                    "试试能不能穿墙"
+                ]
+            },
+            {
+                question: "你的枕头突然告诉你它做了噩梦，你会？",
+                options: [
+                    "给它讲睡前故事",
+                    "问它梦到了什么",
+                    "换个枕头压压惊",
+                    "和它一起失眠到天亮"
+                ]
+            },
+            {
+                question: "如果冰箱会发朋友圈，它最可能发什么？",
+                options: [
+                    "主人又忘记关门了",
+                    "这个西瓜太甜了",
+                    "我的寿命正在流逝",
+                    "冷冻层在举办冰棍派对"
+                ]
+            },
+            {
+                question: "你在做白日梦时突然被外星人绑架，你会？",
+                options: [
+                    "问他们收不收徒弟",
+                    "投诉他们打断我做梦",
+                    "给他们讲地球八卦",
+                    "装睡看他们要干嘛"
+                ]
+            },
+            {
+                question: "你的左脚和右脚吵架，你会帮谁？",
+                options: [
+                    "左脚，因为它比较可怜",
+                    "右脚，因为它比较累",
+                    "谁都不帮，让它们自己解决",
+                    "帮我自己，因为脚疼"
+                ]
+            },
+            {
+                question: "如果地球是方的，你认为哪个角最倒霉？",
+                options: [
+                    "东北角，因为太冷",
+                    "西南角，永远见不到太阳",
+                    "四个角一起倒霉",
+                    "这个问题让直角很尴尬"
+                ]
+            }
+        ];
+
+        const waterMachineTypes = [
+            { name: "超级摸鱼水机", emoji: "🐟", desc: "你的摸鱼技能已经炉火纯青，能在领导眼皮底下完美消失。你的工作态度是：能躺着绝不坐着，能发呆绝不干活。同事以为你在认真思考，其实你在想晚饭吃什么。" },
+            { name: "极限躺平水机", emoji: "🛋️", desc: "躺平是你的信仰，内卷是你的天敌。你的人生哲学是：不是我不努力，是努力的方向是躺得更平。你的存在证明了一件事：不争，也是 一种竞争力。" },
+            { name: "深度社恐水机", emoji: "🦔", desc: "你能在电梯里假装看手机长达30层楼。你最怕听到的话是：来，做个自我介绍。你的眼神交流技能约等于零，但你在网络世界里可能是话痨本痨。" },
+            { name: "社交牛掰水机", emoji: "🦜", desc: "你能和电梯里的陌生人聊到对方下两层楼。你不怕任何社交场合，甚至能在排队时和人结拜。你的嘴是你最大的武器，也是你闯祸的工具。" },
+            { name: "彻底摆烂水机", emoji: "🧹", desc: "摆烂？你那叫战略撤退。你的人生信条是：明天再说，反正明天还有明天。你的拖延症已经进化成了某种哲学，你甚至能理直气壮地说：我这不是懒，我这是等待最佳时机。" },
+            { name: "精神状态可疑水机", emoji: "🌪️", desc: "你的精神状态已经引起了广泛关注。你的思维方式独特到让心理医生都拿起了笔记本。你的日常是：和自己的想法捉迷藏，然后被自己的想法追着跑。" },
+            { name: "时间错乱水机", emoji: "🌀", desc: "你永远活在自己的时区里。别人早上9点精神饱满，你在地铁上灵魂还在床上。你对时间的感知约等于零，经常在不重要的事情上花费太多，在重要的事情上消失。" },
+            { name: "情绪不稳定水机", emoji: "🎭", desc: "你的情绪比天气预报还难预测。一分钟前还在笑，一分钟后可能已经在思考人生的意义。你经常被自己的情绪打个措手不及，然后假装什么都没发生。" },
+            { name: "选择困难水机", emoji: "⚖️", desc: "中午吃什么能让你思考半小时。你做决定的方式是：抛硬币、正经、查星座。每一个选择对你来说都是重大的人生决策，你的纠结能力已经超越了人类极限。" },
+            { name: "宇宙级佛系水机", emoji: "🧘", desc: "你已经不是佛系了，你是佛本。你的处世之道是：都行、可以、没关系。你的情绪永远稳定在一条直线上，你的反应永远是微微一笑。你的淡定让急躁的人都想为你鼓掌。" }
+        ];
+
+        let currentQuestion = 0;
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.width = Math.random() * 4 + 2 + 'px';
+                star.style.height = star.style.width;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function createFloatingEmojis() {
+            const container = document.getElementById('emojiRain');
+            const emojis = ['💧', '🌊', '✨', '💫', '⭐', '🌟', '💥', '🔥', '🎉', '🎊', '🏆', '👑', '🤪', '💯', '🙌'];
+
+            setInterval(() => {
+                const emoji = document.createElement('div');
+                emoji.className = 'floating-emoji';
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                container.appendChild(emoji);
+
+                setTimeout(() => emoji.remove(), 6000);
+            }, 300);
+        }
+
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            const colors = ['#ff6b6b', '#ffe66d', '#4ecdc4', '#667eea', '#764ba2', '#fff'];
+
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                sparkle.style.animationDelay = Math.random() * 1.5 + 's';
+                container.appendChild(sparkle);
+            }
+        }
+
+        function flashEffect() {
+            const flash = document.getElementById('flash');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 300);
+        }
+
+        function startQuiz() {
+            flashEffect();
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('questionScreen').classList.remove('hidden');
+            currentQuestion = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('questionBadge').textContent = `第 ${currentQuestion + 1} 题`;
+            document.getElementById('currentNum').textContent = currentQuestion + 1;
+
+            const percent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = Math.round(percent) + '%';
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => nextQuestion();
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion >= questions.length) {
+                showResult();
+            } else {
+                flashEffect();
+                showQuestion();
+            }
+        }
+
+        function showResult() {
+            flashEffect();
+            document.getElementById('questionScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const result = waterMachineTypes[Math.floor(Math.random() * waterMachineTypes.length)];
+            document.getElementById('resultEmoji').textContent = result.emoji;
+            document.getElementById('resultType').textContent = result.name;
+            document.getElementById('resultDescription').textContent = result.desc;
+
+            document.getElementById('resultType').style.animation = 'shake 0.3s infinite, rainbow 2s infinite';
+            document.getElementById('resultEmoji').style.animation = 'bounce 0.5s infinite, rotate 2s infinite';
+
+            createSparkles();
+            createFloatingEmojis();
+        }
+
+        function restartQuiz() {
+            flashEffect();
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('sparkles').innerHTML = '';
+        }
+
+        createStars();
+    </script>
+</body>
+</html>
